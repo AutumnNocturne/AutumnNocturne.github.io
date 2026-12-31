@@ -1,5 +1,5 @@
 ---
-title: 留白晚秋的数字花园
+title: 留白晚秋.
 description: 广东广州｜记录学习、生活与代码
 cssclasses:
   - garden-home
