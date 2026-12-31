@@ -1,6 +1,6 @@
 ---
 title: 留白晚秋.
-description: 广东广州｜记录学习、生活与代码
+description: 空白不是没有内容
 cssclasses:
   - garden-home
 created: 2026-12-31
