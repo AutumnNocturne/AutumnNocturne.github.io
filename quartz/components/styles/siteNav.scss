@@ -1,0 +1,42 @@
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem;
+  width: fit-content;
+  margin: 0;
+  padding: 0.28rem;
+  border: 1px solid var(--lightgray);
+  border-radius: 999px;
+  background: rgba(255, 252, 245, 0.55);
+}
+
+:root[saved-theme="dark"] .site-nav {
+  background: rgba(255, 245, 230, 0.035);
+}
+
+.site-nav .site-nav-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.78rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--darkgray);
+  font-family: var(--bodyFont);
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.45;
+  text-decoration: none;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+
+.site-nav .site-nav-link:hover {
+  background: rgba(163, 78, 50, 0.08);
+  color: var(--secondary);
+}
+
+.site-nav .site-nav-link.active {
+  background: var(--secondary);
+  color: var(--light);
+}

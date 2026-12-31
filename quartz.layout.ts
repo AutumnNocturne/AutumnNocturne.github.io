@@ -2,28 +2,42 @@ import { PageLayout, SharedLayout } from "./quartz/cfg"
 import * as Component from "./quartz/components"
 
 const isHome = (page: any) => page.fileData.slug === "index"
-const isNote = (page: any) => !isHome(page) && page.fileData.slug !== "404"
+const isTimeline = (page: any) => page.fileData.slug === "文章"
+const isNote = (page: any) => !isHome(page) && !isTimeline(page) && page.fileData.slug !== "404"
+const isStaticPage = (slug?: string) =>
+  !slug ||
+  ["index", "文章", "关于我", "联系我", "404"].includes(slug) ||
+  slug.startsWith("tags/") ||
+  slug.endsWith("/index")
+const isArticleFile = (file: any) =>
+  !isStaticPage(file.slug as string | undefined) &&
+  Boolean(file.frontmatter?.title) &&
+  typeof file.text === "string" &&
+  file.text.trim().length > 0
 
 // components shared across all pages
 export const sharedPageComponents: SharedLayout = {
   head: Component.Head(),
-  header: [],
+  header: [Component.SiteNav()],
   afterBody: [
+    Component.ConditionalRender({
+      component: Component.ArticleTimeline(),
+      condition: isTimeline,
+    }),
     Component.ConditionalRender({
       component: Component.RecentNotes({
         title: "最近更新",
         limit: 6,
         linkToMore: false,
         showTags: true,
-        filter: (f) =>
-          ["学习笔记/", "生活随笔/", "灵感碎片/", "读书/"].some((p) => f.slug.startsWith(p)) &&
-          !f.slug.endsWith("/index"),
+        filter: isArticleFile,
       }),
       condition: isHome,
     }),
   ],
   footer: Component.Footer({
     links: {
+      "文章": "文章",
       "关于我": "关于我",
       "联系我": "联系我",
     },
@@ -39,7 +53,7 @@ export const defaultContentPageLayout: PageLayout = {
     }),
     Component.ConditionalRender({
       component: Component.ArticleTitle(),
-      condition: isNote,
+      condition: (page) => page.fileData.slug !== "index" && page.fileData.slug !== "404",
     }),
     Component.ConditionalRender({
       component: Component.ContentMeta(),
@@ -64,19 +78,25 @@ export const defaultContentPageLayout: PageLayout = {
       ],
     }),
     Component.Explorer({
-      title: "花园目录",
+      title: "文章目录",
       folderDefaultState: "open",
       folderClickBehavior: "link",
     }),
   ],
   right: [
-    Component.Graph(),
+    Component.ConditionalRender({
+      component: Component.Graph(),
+      condition: (page) => !isTimeline(page),
+    }),
     Component.DesktopOnly(Component.TableOfContents()),
-    Component.Backlinks(),
+    Component.ConditionalRender({
+      component: Component.Backlinks(),
+      condition: (page) => !isTimeline(page),
+    }),
   ],
 }
 
-// components for pages that display lists of pages  (e.g. tags or folders)
+// components for pages that display lists of pages (e.g. tags or folders)
 export const defaultListPageLayout: PageLayout = {
   beforeBody: [
     Component.Breadcrumbs({ rootName: "首页" }),
@@ -96,7 +116,7 @@ export const defaultListPageLayout: PageLayout = {
       ],
     }),
     Component.Explorer({
-      title: "花园目录",
+      title: "文章目录",
       folderDefaultState: "open",
       folderClickBehavior: "link",
     }),

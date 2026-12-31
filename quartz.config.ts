@@ -15,7 +15,7 @@ const config: QuartzConfig = {
     // 本地预览使用 localhost；GitHub Actions 会通过 QUARTZ_BASE_URL 注入正式网址
     baseUrl: process.env.QUARTZ_BASE_URL ?? "localhost:8080",
     ignorePatterns: ["private", "templates", ".obsidian"],
-    defaultDateType: "modified",
+    defaultDateType: "created",
     theme: {
       fontOrigin: "local",
       cdnCaching: false,
