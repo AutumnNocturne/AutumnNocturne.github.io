@@ -52,6 +52,12 @@ modified: 2026-12-31
 - 时间线顶部提供搜索框，可搜索标题、简介和标签；标签按钮可快速筛选文章。
 - 左侧「文章目录」保留树状文件夹结构，方便按目录查找。
 
+## Obsidian 书签同步
+
+- Obsidian 书签保存在 `content/.obsidian/bookmarks.json`，会随仓库提交到 GitHub，再也不用担心书签被清空后找不回来。
+- 书签按博客的文章目录和站点页面整理。
+- `.obsidian` 的其余本地设置和 `*.base` 数据库不会进入仓库。
+
 ## 构建静态网站
 
 运行 `build-garden.cmd`，输出目录为 `public/`。

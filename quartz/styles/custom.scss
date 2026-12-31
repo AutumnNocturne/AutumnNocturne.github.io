@@ -76,11 +76,19 @@ a.internal.tag-link {
 }
 
 .page {
-  max-width: 1580px;
+  max-width: 1600px;
 }
 
-#quartz-body {
-  column-gap: 1.25rem;
+/* 左侧栏内容略向左收，同时与正文之间留出清楚的呼吸空间 */
+@media all and (min-width: 801px) {
+  .page > #quartz-body {
+    column-gap: clamp(2rem, 3vw, 3rem);
+  }
+
+  .page > #quartz-body > .sidebar.left {
+    padding-left: 1.125rem;
+    padding-right: 1.5rem;
+  }
 }
 
 .sidebar {

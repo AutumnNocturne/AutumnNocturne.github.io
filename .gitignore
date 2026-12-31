@@ -3,9 +3,15 @@ node_modules
 public
 prof
 tsconfig.tsbuildinfo
-.obsidian
+# Obsidian 工作区只把书签同步进 Git，其余本地设置忽略
+.obsidian/
+!content/.obsidian/
+content/.obsidian/*
+!content/.obsidian/bookmarks.json
 .quartz-cache
 private/
 .pnpm-store
 .quartz-server*.log
 preview-*.png
+# Obsidian Bases 暂不由 Quartz 渲染
+*.base

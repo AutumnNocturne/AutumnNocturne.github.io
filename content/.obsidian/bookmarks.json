@@ -1,0 +1,66 @@
+{
+  "items": [
+    {
+      "type": "group",
+      "ctime": 1798733372257,
+      "title": "文章目录",
+      "items": [
+        {
+          "type": "group",
+          "ctime": 1798733372254,
+          "title": "灵感碎片",
+          "items": [
+            {
+              "type": "file",
+              "ctime": 1798733372253,
+              "path": "灵感碎片/留白.md"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "ctime": 1798733372256,
+          "title": "生活随笔",
+          "items": [
+            {
+              "type": "file",
+              "ctime": 1798733372255,
+              "path": "生活随笔/困惑——市调落幕.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "ctime": 1798733372262,
+      "title": "站点页面",
+      "items": [
+        {
+          "type": "file",
+          "ctime": 1798733372258,
+          "path": "index.md",
+          "title": "首页"
+        },
+        {
+          "type": "file",
+          "ctime": 1798733372259,
+          "path": "文章.md",
+          "title": "全部文章"
+        },
+        {
+          "type": "file",
+          "ctime": 1798733372260,
+          "path": "关于我.md",
+          "title": "关于我"
+        },
+        {
+          "type": "file",
+          "ctime": 1798733372261,
+          "path": "联系我.md",
+          "title": "联系我"
+        }
+      ]
+    }
+  ]
+}
