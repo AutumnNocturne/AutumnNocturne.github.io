@@ -1,3 +1,5 @@
+import { getTimelineFilterState, parseTimelineTags } from "../../util/articleTimeline"
+
 function setupArticleTimeline() {
   const timeline = document.querySelector<HTMLElement>(".article-timeline")
   if (!timeline) return
@@ -8,39 +10,26 @@ function setupArticleTimeline() {
   const empty = timeline.querySelector<HTMLElement>(".timeline-empty")
   if (!input || !clearButton || !status || !empty) return
 
-  const items = Array.from(timeline.querySelectorAll<HTMLElement>(".timeline-item"))
+  const items = Array.from(timeline.querySelectorAll<HTMLElement>(".timeline-item")).map(
+    (element) => ({
+      element,
+      tags: parseTimelineTags(
+        element.querySelector<HTMLScriptElement>(".timeline-item-tags")?.textContent,
+      ),
+      searchText: element.dataset.search ?? "",
+    }),
+  )
   const tagButtons = Array.from(timeline.querySelectorAll<HTMLButtonElement>(".timeline-tag"))
-  const total = items.length
   let activeTag = "all"
 
   const applyFilter = () => {
-    const tokens = input.value
-      .toLocaleLowerCase()
-      .trim()
-      .split(/\s+/)
-      .map((token) => token.replace(/^#+/, ""))
-      .filter(Boolean)
-    let visible = 0
-
-    for (const item of items) {
-      let tags: string[] = []
-      try {
-        tags = JSON.parse(item.dataset.tags ?? "[]") as string[]
-      } catch {
-        tags = []
-      }
-      const searchable = item.dataset.search ?? ""
-      const matchesText = tokens.every((token) => searchable.includes(token))
-      const matchesTag = activeTag === "all" || tags.includes(activeTag)
-      const show = matchesText && matchesTag
-      item.hidden = !show
-      if (show) visible++
+    const state = getTimelineFilterState(items, input.value, activeTag)
+    for (let i = 0; i < items.length; i++) {
+      items[i].element.hidden = !state.visible[i]
     }
-
-    empty.hidden = visible !== 0
-    clearButton.hidden = input.value.length === 0
-    const filtering = tokens.length > 0 || activeTag !== "all"
-    status.textContent = filtering ? `找到 ${visible} / ${total} 篇文章` : `共 ${total} 篇文章`
+    empty.hidden = state.emptyHidden
+    clearButton.hidden = state.clearHidden
+    status.textContent = state.statusText
   }
 
   const onInput = () => applyFilter()

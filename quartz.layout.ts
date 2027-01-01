@@ -1,19 +1,11 @@
 import { PageLayout, SharedLayout } from "./quartz/cfg"
 import * as Component from "./quartz/components"
+import { isPublishedArticle } from "./quartz/util/articles"
 
 const isHome = (page: any) => page.fileData.slug === "index"
 const isTimeline = (page: any) => page.fileData.slug === "文章"
 const isNote = (page: any) => !isHome(page) && !isTimeline(page) && page.fileData.slug !== "404"
-const isStaticPage = (slug?: string) =>
-  !slug ||
-  ["index", "文章", "关于我", "联系我", "404"].includes(slug) ||
-  slug.startsWith("tags/") ||
-  slug.endsWith("/index")
-const isArticleFile = (file: any) =>
-  !isStaticPage(file.slug as string | undefined) &&
-  Boolean(file.frontmatter?.title) &&
-  typeof file.text === "string" &&
-  file.text.trim().length > 0
+const isArticleFile = (file: any) => isPublishedArticle(file)
 
 // components shared across all pages
 export const sharedPageComponents: SharedLayout = {
@@ -37,9 +29,9 @@ export const sharedPageComponents: SharedLayout = {
   ],
   footer: Component.Footer({
     links: {
-      "文章": "文章",
-      "关于我": "关于我",
-      "联系我": "联系我",
+      文章: "文章",
+      关于我: "关于我",
+      联系我: "联系我",
     },
   }),
 }

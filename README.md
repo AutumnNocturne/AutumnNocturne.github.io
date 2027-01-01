@@ -31,20 +31,21 @@ modified: 2026-12-31
 
 - 用 `[[另一篇笔记]]` 建立双向链接
 - 用 `[[文件名|显示文字]]` 自定义链接文字
-- 文件夹会自动生成目录页，并显示在左侧“花园目录”里
+- 文件夹会自动生成目录页，并显示在左侧“文章目录”里
 - 右侧会自动显示关系图谱、文章目录和反向链接
+- 首页、文章、关于我、联系我等固定页面在 frontmatter 写 `layout: page`，会自动从时间线和首页“最近更新”中排除；普通文章不需要加这一行
 
 ## 常改的地方
 
-| 想改什么 | 文件 |
-|---|---|
-| 站点名称、配色、字体、URL | `quartz.config.ts` |
-| 侧栏、图谱、最近更新等布局 | `quartz.layout.ts` |
-| 视觉样式 | `quartz/styles/custom.scss` |
-| 首页文案和入口卡片 | `content/index.md` |
-| 头像 | `quartz/static/avatar.webp` |
-| 社交预览图 | `quartz/static/og-image.png` |
-| 关于我、联系我 | `content/关于我.md`、`content/联系我.md` |
+| 想改什么                   | 文件                                     |
+| -------------------------- | ---------------------------------------- |
+| 站点名称、配色、字体、URL  | `quartz.config.ts`                       |
+| 侧栏、图谱、最近更新等布局 | `quartz.layout.ts`                       |
+| 视觉样式                   | `quartz/styles/custom.scss`              |
+| 首页文案和入口卡片         | `content/index.md`                       |
+| 头像                       | `quartz/static/avatar.webp`              |
+| 社交预览图                 | `quartz/static/og-image.png`             |
+| 关于我、联系我             | `content/关于我.md`、`content/联系我.md` |
 
 ## 文章时间线与标签搜索
 
@@ -60,7 +61,14 @@ modified: 2026-12-31
 
 ## 构建静态网站
 
-运行 `build-garden.cmd`，输出目录为 `public/`。
+运行 `build-garden.cmd`，输出目录为 `public/`；脚本会在构建后自动执行 `scripts/verify-build.mjs`，检查时间线条目、关键 class 和内嵌标签数据。
+
+项目统一使用 npm 管理依赖。也可以手动运行以下检查：
+
+```bat
+npm test
+npm run verify
+```
 
 部署前请把 `quartz.config.ts` 里的 `baseUrl` 改成正式域名。
 

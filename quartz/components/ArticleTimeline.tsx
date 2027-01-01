@@ -1,17 +1,10 @@
 import readingTime from "reading-time"
+import { isPublishedArticle } from "../util/articles"
 import { FullSlug, resolveRelative } from "../util/path"
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
 import style from "./styles/articleTimeline.scss"
 // @ts-ignore
 import script from "./scripts/articleTimeline.inline"
-
-interface Options {
-  excludeSlugs?: string[]
-}
-
-const defaultOptions: Options = {
-  excludeSlugs: ["index", "文章", "关于我", "联系我"],
-}
 
 type ArticleEntry = {
   slug: FullSlug
@@ -38,24 +31,17 @@ function formatChineseDate(date: Date): string {
   }).format(date)
 }
 
-export default ((userOpts?: Partial<Options>) => {
-  const opts = { ...defaultOptions, ...userOpts }
-
+export default (() => {
   const ArticleTimeline: QuartzComponent = ({ allFiles, fileData }: QuartzComponentProps) => {
-    const excluded = new Set(opts.excludeSlugs)
-    const seen = new Set<string>()
     const articles: ArticleEntry[] = []
 
     for (const page of allFiles) {
-      const slug = page.slug as string | undefined
-      if (!slug || excluded.has(slug) || slug === "404" || slug.startsWith("tags/") || slug.endsWith("/index")) {
-        continue
-      }
-
+      if (!isPublishedArticle(page)) continue
+      const slug = page.slug as FullSlug
       const frontmatterTitle = page.frontmatter?.title
-      if (!frontmatterTitle) continue
 
-      const hasExplicitPublished = page.frontmatter?.published !== undefined && page.frontmatter?.published !== null
+      const hasExplicitPublished =
+        page.frontmatter?.published !== undefined && page.frontmatter?.published !== null
       const rawDate = hasExplicitPublished
         ? page.dates?.published
         : (page.dates?.created ?? page.dates?.modified)
@@ -69,18 +55,13 @@ export default ((userOpts?: Partial<Options>) => {
             : ""
       const description = rawDescription.replace(/\s+/g, " ").trim()
       const text = typeof page.text === "string" ? page.text : ""
-      if (!text.trim()) continue
-      const readingMinutes = text
-        ? Math.max(1, Math.ceil(readingTime(text).minutes))
-        : undefined
+      const readingMinutes = text ? Math.max(1, Math.ceil(readingTime(text).minutes)) : undefined
       const title = String(frontmatterTitle)
-      const href = resolveRelative(fileData.slug!, page.slug!)
+      const href = resolveRelative(fileData.slug!, slug)
       const searchText = [title, description, ...tags].join(" ").toLocaleLowerCase()
 
-      if (seen.has(slug)) continue
-      seen.add(slug)
       articles.push({
-        slug: page.slug!,
+        slug,
         title,
         description,
         tags,
@@ -142,21 +123,11 @@ export default ((userOpts?: Partial<Options>) => {
 
           <div class="timeline-filters" role="group" aria-label="按标签筛选文章">
             <span class="timeline-filters-label">TAGS</span>
-            <button
-              type="button"
-              class="timeline-tag active"
-              data-tag="all"
-              aria-pressed="true"
-            >
+            <button type="button" class="timeline-tag active" data-tag="all" aria-pressed="true">
               全部 <span class="timeline-tag-count">{articles.length}</span>
             </button>
             {tags.map(([tag, count]) => (
-              <button
-                type="button"
-                class="timeline-tag"
-                data-tag={tag}
-                aria-pressed="false"
-              >
+              <button type="button" class="timeline-tag" data-tag={tag} aria-pressed="false">
                 {tag} <span class="timeline-tag-count">{count}</span>
               </button>
             ))}
@@ -168,53 +139,57 @@ export default ((userOpts?: Partial<Options>) => {
         </div>
 
         <ol class="timeline-list">
-          {articles.map((article) => (
-            <li
-              class="timeline-item"
-              data-tags={JSON.stringify(article.tags)}
-              data-search={article.searchText}
-            >
-              <div class="timeline-rail" aria-hidden="true">
-                <span class="timeline-dot"></span>
-              </div>
-              <article class="timeline-card">
-                <div class="timeline-meta">
-                  {article.date ? (
-                    <time class="timeline-date" datetime={article.date.toISOString()}>
-                      {formatChineseDate(article.date)}
-                    </time>
-                  ) : (
-                    <span class="timeline-date">未注明日期</span>
-                  )}
-                  {article.readingMinutes !== undefined && (
-                    <span class="timeline-reading">约 {article.readingMinutes} 分钟阅读</span>
-                  )}
+          {articles.map((article) => {
+            const tagsJson = JSON.stringify(article.tags).replace(/</g, "\\u003c")
+            return (
+              <li class="timeline-item" data-search={article.searchText}>
+                <div class="timeline-rail" aria-hidden="true">
+                  <span class="timeline-dot"></span>
                 </div>
-                <h2 class="timeline-title">
-                  <a class="timeline-title-link" href={article.href}>
-                    {article.title}
-                  </a>
-                </h2>
-                {article.description && <p class="timeline-desc">{article.description}</p>}
-                {article.tags.length > 0 && (
-                  <div class="timeline-card-footer">
-                    <ul class="timeline-inline-tags">
-                      {article.tags.map((tag) => (
-                        <li>
-                          <a
-                            class="internal tag-link timeline-inline-tag"
-                            href={resolveRelative(fileData.slug!, `tags/${tag}` as FullSlug)}
-                          >
-                            {tag}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
+                <article class="timeline-card">
+                  <div class="timeline-meta">
+                    {article.date ? (
+                      <time class="timeline-date" datetime={article.date.toISOString()}>
+                        {formatChineseDate(article.date)}
+                      </time>
+                    ) : (
+                      <span class="timeline-date">未注明日期</span>
+                    )}
+                    {article.readingMinutes !== undefined && (
+                      <span class="timeline-reading">约 {article.readingMinutes} 分钟阅读</span>
+                    )}
                   </div>
-                )}
-              </article>
-            </li>
-          ))}
+                  <h2 class="timeline-title">
+                    <a class="timeline-title-link" href={article.href}>
+                      {article.title}
+                    </a>
+                  </h2>
+                  {article.description && <p class="timeline-desc">{article.description}</p>}
+                  {article.tags.length > 0 && (
+                    <div class="timeline-card-footer">
+                      <ul class="timeline-inline-tags">
+                        {article.tags.map((tag) => (
+                          <li>
+                            <a
+                              class="internal tag-link timeline-inline-tag"
+                              href={resolveRelative(fileData.slug!, `tags/${tag}` as FullSlug)}
+                            >
+                              {tag}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </article>
+                <script
+                  type="application/json"
+                  class="timeline-item-tags"
+                  dangerouslySetInnerHTML={{ __html: tagsJson }}
+                />
+              </li>
+            )
+          })}
         </ol>
 
         <div class="timeline-empty" hidden>
